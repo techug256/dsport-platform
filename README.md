@@ -1,45 +1,53 @@
-# DSport — PHP / MySQL starter
+# DSport — PHP / MySQL sports platform
 
-DSport is a responsive sports streaming platform starter designed for Namecheap Stellar Plus shared hosting.
+Responsive sports platform starter for Namecheap Stellar Plus shared hosting.
 
-## Current starter features
-- Responsive sports-focused landing page.
-- Separate Live TV, Matches, Competitions and Highlights sections.
-- PHP session-based registration and login using password hashing.
-- Member dashboard and role-protected admin landing page.
+## Stack
+- PHP 8.1+ recommended
+- MySQL / MariaDB with PDO
+- HTML, CSS and JavaScript
+- Apache .htaccess protections
+
+## Implemented
+- Responsive homepage and navigation.
+- Separate Live TV catalogue and match listings read from MySQL.
+- Registration/login using password hashing and prepared statements.
+- Member dashboard and logout.
+- Role-protected admin control centre.
+- Channel management: add, edit, activate/deactivate and delete.
+- Match management: add, edit scores/status and delete.
+- Member listing and role updates.
+- Subscription plans read from MySQL.
+- Watch-page subscription gate (requires a current active subscription).
+- CSRF checks on account and admin forms; safer session cookie flags.
 - MySQL schema for users, plans, subscriptions, channels, competitions and matches.
-- CSRF token checks on registration and login forms.
-
-## Requirements
-- PHP 8.1+ recommended (verify the PHP version available in your Namecheap cPanel).
-- MySQL or MariaDB.
-- PHP PDO MySQL extension.
-- HTTPS enabled for production.
+- .htaccess rules to disable directory listing and deny direct web access to config, database, includes and tools folders.
 
 ## Local setup
-1. Place this folder in your PHP server document root (for example, XAMPP's htdocs).
-2. Create a MySQL database and import `database/dsport.sql` using phpMyAdmin.
-3. Copy `config/database.php` to `config/database.local.php` and add your database credentials.
-4. Update `includes/bootstrap.php` to load the local config file if you enable the database connection. Keep all credentials out of Git.
-5. Open `http://localhost/dsport-platform/`.
+1. Use PHP 8.1+ with PDO MySQL (XAMPP is suitable).
+2. Create a MySQL database named dsport.
+3. Import database/dsport.sql using phpMyAdmin.
+4. Copy config/database.local.php.example to config/database.local.php.
+5. Enter your local database credentials in database.local.php. Never commit real credentials.
+6. Open the project through your local PHP server, not by double-clicking PHP files.
 
-> The database connection is intentionally disabled in the committed starter. Do not commit real database credentials.
+## Deploy to Namecheap Stellar Plus
+1. In cPanel, create a MySQL database and database user; assign all privileges.
+2. Import database/dsport.sql through phpMyAdmin.
+3. Upload the project into the domain document root (usually public_html).
+4. Copy config/database.local.php.example to config/database.local.php on the server and enter the cPanel credentials. Do not upload real credentials to GitHub.
+5. Confirm .htaccess files are uploaded and enable SSL/HTTPS.
+6. Confirm a supported PHP version and PDO MySQL are enabled.
+7. Provision the first admin using the CLI-only helper if SSH/terminal access is enabled: php tools/create_admin.php "Admin Name" admin@example.com "A-long-unique-password". Delete the helper from the server immediately after use. If SSH is unavailable, create a password hash with a trusted local PHP CLI and insert the admin record via phpMyAdmin; never store a plaintext password.
+8. Test registration, login, admin pages, channel/match management and subscription gating.
 
-## Namecheap deployment
-1. In cPanel, create a MySQL database and database user; assign the user all required privileges.
-2. Import the SQL file using phpMyAdmin.
-3. Upload the application files to the domain's document root (usually `public_html`).
-4. Configure the database connection in a private, non-public configuration file. Update the bootstrap loader to read it.
-5. Enable HTTPS and test registration, login, logout and admin permissions.
+## Before public launch
+- Payment gateway, signed webhooks, purchase flow, renewals and automated subscription activation are not implemented.
+- The watch page checks subscription status, but video playback is not connected.
+- Use only streams and logos DSport is authorised to distribute. Connect a licensed streaming provider/CDN; never publish private stream URLs in this public repository.
+- Add email verification, password reset, login throttling, audit logs, backups, admin MFA and a security review before accepting real customers.
+- Set PHP and MySQL/server timezones consistently. Match form times currently use server local time.
+- Restrict admin access to trusted staff and protect admin accounts.
 
-## Security and launch checklist
-- Set secure session cookie options and enforce HTTPS.
-- Keep database credentials, API keys, payment secrets and private stream URLs outside Git and outside public web paths.
-- Add email verification, password reset, rate limiting, audit logging and stronger admin provisioning before launch.
-- Create the first admin account through a one-time secure server-side process; do not expose a public admin-registration form.
-- Integrate a payment provider with signed webhook verification before activating subscriptions.
-- Only add streams and video assets that DSport is licensed and authorised to distribute. A subscription database does not provide video delivery; use a suitable authorised streaming provider/CDN.
-- Connect a trusted sports-data provider before showing live fixtures or scores.
-
-## Important
-This is Stage 1 scaffolding, not a production-ready paid streaming service. Payment processing, protected video playback, channel administration CRUD, match administration CRUD, and automated subscription enforcement remain to be implemented and tested.
+## Stage 2 status
+Backend scaffolding and CRUD are committed. Database setup and live server testing still need to be completed on Namecheap. No payments have been taken and no live stream is available yet.
