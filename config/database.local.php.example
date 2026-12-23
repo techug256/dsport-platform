@@ -1,0 +1,8 @@
+<?php
+// Copy to config/database.local.php on your server. Never commit real credentials.
+return [
+ 'configured' => true,
+ 'dsn' => 'mysql:host=localhost;dbname=YOUR_CPANEL_DATABASE;charset=utf8mb4',
+ 'username' => 'YOUR_CPANEL_DATABASE_USER',
+ 'password' => 'CHANGE_THIS_PASSWORD',
+];
