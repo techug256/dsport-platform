@@ -11,8 +11,9 @@ function csrf_token(): string { if (empty($_SESSION['csrf'])) $_SESSION['csrf'] 
 function verify_csrf(): bool { return isset($_POST['csrf']) && hash_equals($_SESSION['csrf'] ?? '', (string)$_POST['csrf']); }
 function db(): ?PDO {
  static $pdo = false; if ($pdo !== false) return $pdo;
- $cfg = require __DIR__ . '/../config/database.php';
- if (!$cfg['configured']) { $pdo = null; return null; }
+ $local = __DIR__ . '/../config/database.local.php';
+ $cfg = require is_file($local) ? $local : __DIR__ . '/../config/database.php';
+ if (empty($cfg['configured'])) { $pdo = null; return null; }
  try { $pdo = new PDO($cfg['dsn'], $cfg['username'], $cfg['password'], [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]); }
  catch (PDOException $ex) { error_log($ex->getMessage()); $pdo = null; }
  return $pdo;
